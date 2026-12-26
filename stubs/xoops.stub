@@ -160,6 +160,9 @@ namespace {
 
         public function dirname(): string {}
 
+        /** @return array<int, array<string, mixed>> */
+        public function getAdminMenu(): array {}
+
         public static function getByDirname(string $dirname): ?XoopsModule {}
 
         public function isactive(): int {}
@@ -191,6 +194,12 @@ namespace {
     // ---------------------------------------------------------------- global functions
 
     function xoops_getHandler(string $name, bool $optional = false): mixed {}
+
+    const _NOPERM = '';
+
+    function xoops_cp_header(): void {}
+
+    function xoops_cp_footer(): void {}
 
     function redirect_header(string $url, int $time = 3, string $message = '', bool $addredirect = true, bool $allowExternalLink = false): void {}
 
@@ -237,6 +246,8 @@ namespace Xmf\Module {
 namespace Xmf\Module\Helper {
     abstract class AbstractHelper
     {
+        public function loadLanguage(string $name): bool {}
+
         public function getHandler(string $name): \XoopsPersistableObjectHandler {}
 
         public function getModule(): \XoopsModule {}

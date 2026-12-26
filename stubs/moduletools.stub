@@ -1,0 +1,67 @@
+<?php
+
+/**
+ * Stub of the ModuleTools classes that the administration uses on XOOPS 2.8. XOOPS 2.7 does not have them.
+ */
+
+namespace Xoops\ModuleTools\Admin {
+    class Workspace
+    {
+        /** @param array<string, mixed> $modversion */
+        public static function register(array &$modversion, string $endpoint): void {}
+
+        public static function canAdminister(?\XoopsModule $module, ?\XoopsUser $user): bool {}
+
+        public static function helpUrl(?\XoopsModule $module): string {}
+
+        public static function moduleAbout(?\XoopsModule $module, string $paypal = ''): string {}
+    }
+
+    class ModuleWorkspace
+    {
+        /** @param array<string, mixed> $pages */
+        public function __construct(\Xmf\Module\Helper\AbstractHelper $helper, \XoopsUser $user, array $pages) {}
+
+        public function modern(): bool {}
+
+        /** @param list<array{label: string, url: string, icon?: string, primary?: bool}> $actions */
+        public function header(array $actions = [], bool $form = false, ?string $active = null): void {}
+
+        public function navigation(\Xmf\Module\Admin $admin, string $script): void {}
+
+        public function footer(): void {}
+
+        public function endpoint(): void {}
+    }
+}
+
+namespace Xmf\Module {
+    class Admin
+    {
+        public static function getInstance(): self {}
+
+        public static function setPaypal(string $value): void {}
+
+        public static function iconUrl(string $icon, string $size = ''): string {}
+
+        public static function menuIconPath(string $icon): string {}
+
+        public function displayNavigation(string $page): void {}
+
+        public function addItemButton(string $title, string $link, string $icon = ''): void {}
+
+        public function displayButton(string $position = ''): void {}
+
+        public function displayAbout(bool $logo = false): void {}
+
+        public function renderAbout(bool $logo = false): string {}
+
+        public function addInfoBox(string $title): void {}
+
+        public function addInfoBoxLine(string $line, string $type = ''): void {}
+
+        public function addConfigWarning(string $line): void {}
+
+        public function displayIndex(): void {}
+    }
+}

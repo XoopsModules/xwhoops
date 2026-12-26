@@ -21,7 +21,7 @@ require __DIR__ . '/admin_header.php';
 
 $moduleAdmin = Admin::getInstance();
 
-$moduleAdmin->displayNavigation('about.php');
-$moduleAdmin->displayAbout(false);
+$moduleWorkspace->navigation($moduleAdmin, 'about.php');
+echo class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class) ? \Xoops\ModuleTools\Admin\Workspace::moduleAbout($GLOBALS['xoopsModule'], '') : $moduleAdmin->renderAbout(false);
 
 require __DIR__ . '/admin_footer.php';

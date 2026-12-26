@@ -24,6 +24,7 @@ $modversion['dirname']       = basename(__DIR__);
 $modversion['website']       = 'https://github.com/XoopsModules27x/xwhoops';
 $modversion['license']       = 'GNU GPL 2 or later';
 $modversion['license_url']   = 'https://www.gnu.org/licenses/gpl-2.0.html';
+$modversion['module_github_repository'] = 'XoopsModules27x/xwhoops';
 $modversion['official']      = 0;
 $modversion['image']         = 'assets/images/logoModule.png';
 $modversion['min_xoops']     = '2.7.0';
@@ -57,3 +58,8 @@ $modversion['helpsection'] = [
     ['name' => _MI_XWHOOPS_LICENSE, 'link' => 'page=license'],
     ['name' => _MI_XWHOOPS_SUPPORT, 'link' => 'page=support'],
 ];
+
+// Preferences of the shared administration: look, keyboard shortcuts, order of the tabs
+if (class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class)) {
+    \Xoops\ModuleTools\Admin\Workspace::register($modversion, 'admin/workspace-tools.php');
+}

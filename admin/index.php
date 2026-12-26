@@ -62,7 +62,7 @@ function number3(string $msg): void
     number2(new ExampleClass($msg));
 }
 
-$moduleAdmin->displayNavigation('index.php');
+$moduleWorkspace->navigation($moduleAdmin, 'index.php');
 $moduleAdmin->displayIndex();
 
 require __DIR__ . '/admin_footer.php';
