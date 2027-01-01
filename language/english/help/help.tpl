@@ -22,7 +22,7 @@
         <li>download the distribution archive of your choice</li>
         <li>extract the archive into your system's modules directory</li>
         <li>rename the new directory to xwhoops</li>
-        <li>the release ZIP includes Whoops. For a git checkout, run <code>composer install --no-dev</code> in <code>modules/xwhoops</code> or <code>composer require filp/whoops</code> in <code>xoops_lib</code>.</li>
+        <li>the release ZIP includes Whoops. For a git checkout, run <code>composer install --no-dev</code> in <code>modules/xwhoops</code>.</li>
         <li>install the xwhoops module in the system administration module page</li>
         <li>grant access by selecting groups in the permissions section</li>
     </ul>

@@ -8,6 +8,12 @@ still reach XoopsLogger and DebugBar — and shows only to an authenticated admi
 whose group holds the `use_xwhoops` permission. For developers and troubleshooting; not for
 a live site. See `README.md` for what it does and `docs/TUTORIAL.md` for a walkthrough.
 
+## [Unreleased]
+
+### Fixed
+
+- The instructions no longer recommend `composer require` in `xoops_lib`. XOOPS ships no `composer.json` there, and without it Composer deletes the other libraries of XOOPS.
+
 ## 2.0.0-Beta3 - 2026-12-22
 
 - Bundle Whoops and its runtime dependencies in the release ZIP.

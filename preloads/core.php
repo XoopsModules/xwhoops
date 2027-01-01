@@ -15,7 +15,7 @@ require_once __DIR__ . '/../include/whoops.php';
  */
 class XwhoopsCorePreload extends \XoopsPreloadItem
 {
-    private const LIBRARY_MISSING = 'Whoops could not be loaded. Reinstall the xWhoops release package, run "composer install --no-dev" in modules/xwhoops for a git checkout, or run "composer require filp/whoops" in xoops_lib.';
+    private const LIBRARY_MISSING = 'Whoops could not be loaded. Reinstall the xWhoops release package. For a git checkout, run "composer install --no-dev" in modules/xwhoops.';
 
     /** The error-screen owner token this module answers for: its own dirname. */
     public const OWNER = 'xwhoops';
