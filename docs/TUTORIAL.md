@@ -48,7 +48,7 @@ cd modules/xwhoops
 composer install --no-dev
 ```
 
-A copy of Whoops in the libraries of XOOPS (`xoops_lib`) takes precedence over the module's vendor directory. You don't need one. Do not run `composer require` in `xoops_lib` without `composer.json`: it deletes the other libraries of XOOPS.
+A loadable copy of Whoops in the libraries of XOOPS (`xoops_lib`) takes precedence over the module's vendor directory. You don't need one. Do not run `composer require` in `xoops_lib` without `composer.json`: it deletes the other libraries of XOOPS.
 
 Now install it from Administration → Modules.
 
