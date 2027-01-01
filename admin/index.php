@@ -29,7 +29,7 @@ if (!file_exists($autoloader)) {
 $moduleAdmin->displayIndex();
 
 // example - bounces around and into an error
-// will show xWhoops25 page if user has permission
+// will show xWhoops page if user has permission
 $op = Request::getString('do');
 if ('example' === $op) {
     require_once __DIR__ . '/ExampleClass.php';

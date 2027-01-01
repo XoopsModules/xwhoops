@@ -16,16 +16,16 @@
 
 
     <p>
-        <br> <br> To add <strong>xwhoops25</strong> to your XoopsCore25, follow these steps<br> <br>
+        <br> <br> To add <strong>xwhoops</strong> to your XoopsCore25, follow these steps<br> <br>
 
          <ul>
         <li>download the distribution archive of your choice</li>
         <li>extract the archive into your system's modules directory</li>
-        <li>rename the new directory to xwhoops25</li>
+        <li>rename the new directory to xwhoops</li>
         <li>open a terminal into that directory and execute<br>
             <code>  composer install</code>
         </li>
-        <li>install the xwhoops25 module in the system administration module page</li>
+        <li>install the xwhoops module in the system administration module page</li>
         <li>grant access by selecting groups in the permissions section</li>
     </ul>
 

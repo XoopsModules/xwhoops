@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-//namespace XoopsModules\Xwhoops25;
+//namespace XoopsModules\Xwhoops;
 
 use Xmf\Module\Helper\Permission;
 use Whoops\Run;
@@ -11,7 +11,7 @@ use Whoops\Handler\PrettyPageHandler;
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author    Richard Griffith <richard@geekwright.com>
  */
-class Xwhoops25CorePreload extends \XoopsPreloadItem
+class XwhoopsCorePreload extends \XoopsPreloadItem
 {
     private const AUTOLOADER_PATH = '/vendor/autoload.php';
     private const PERMISSION_NAME = 'use_xwhoops';
@@ -22,23 +22,27 @@ class Xwhoops25CorePreload extends \XoopsPreloadItem
      */
     public static function eventCoreIncludeCommonAuthSuccess(): void
     {
-        self::initializeAutoloader();
-        self::initializeWhoops();
+        if (self::initializeAutoloader()) {
+            self::initializeWhoops();
+        }
     }
 
     /**
-     * @return void
+     * Without the library the site works as usual, the admin page of the module shows a warning
+     *
+     * @return bool false if 'composer install' was not done
      */
-    private static function initializeAutoloader(): void
+    private static function initializeAutoloader(): bool
     {
         $autoloader = \dirname(__DIR__) . self::AUTOLOADER_PATH;
 
         if (!\file_exists($autoloader)) {
-            // Throw an exception for better error handling
-            throw new \RuntimeException("xwhoops25/vendor/autoload.php not found, was 'composer install' done?");
+            return false;
         }
 
         require_once $autoloader;
+
+        return true;
     }
 
     /**
@@ -46,7 +50,7 @@ class Xwhoops25CorePreload extends \XoopsPreloadItem
      */
     private static function initializeWhoops(): void
     {
-        $permissionHelper = new Permission('xwhoops25');
+        $permissionHelper = new Permission('xwhoops');
         if ($permissionHelper->checkPermission(self::PERMISSION_NAME, self::PERMISSION_ITEM_ID, false)) {
             self::registerWhoops();
         }

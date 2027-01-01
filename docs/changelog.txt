@@ -1,6 +1,10 @@
 v1.0 Beta 1 [NOT RELEASED]
 ================================
 - PHP 8 updates (mamba)
+- the folder of the module is now xwhoops, as in the version for XOOPS 2.7 (mamba)
+- a missing "composer install" does not stop the site anymore (mamba)
+- "composer install" works on PHP 7.4 and 8.0 again (mamba)
+- queries show their number and time in the environment section (mamba)
 
 
 v0.4 [NOT RELEASED]
