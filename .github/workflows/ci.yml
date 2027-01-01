@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: ['25x']
+  pull_request:
+    branches: ['25x']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    uses: XoopsModules/module-devops/.github/workflows/module-ci.yml@v1
+    with:
+      profile: '25x'
+      matrix: '["7.4","8.0","8.1","8.2","8.3","8.4","8.5","8.6"]'

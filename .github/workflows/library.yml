@@ -1,0 +1,36 @@
+# The Whoops library has to install and work on every PHP version of this branch.
+# The common checks in ci.yml install the development tools on one PHP version only.
+name: Library
+
+on:
+  push:
+    branches: ['25x']
+  pull_request:
+    branches: ['25x']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-dev --prefer-dist --no-progress --no-interaction
+      - run: php tests/library.php

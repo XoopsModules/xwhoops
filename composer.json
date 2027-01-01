@@ -1,9 +1,75 @@
 {
     "name": "geekwright/xwhoops",
-    "license": "GPL-2.0+",
+    "license": "GPL-2.0-or-later",
     "type": "xoops-module",
     "description": "Whoops for XoopsCore25",
     "require": {
-        "filp/whoops": "^2.16"
+        "filp/whoops": "^2.16",
+        "php": ">=7.4.0",
+        "psr/log": "^1.1.4"
+    },
+    "homepage": "https://xoops.org",
+    "support": {
+        "issues": "https://github.com/XoopsModules/xwhoops/issues",
+        "source": "https://github.com/XoopsModules/xwhoops"
+    },
+    "autoload": {
+        "psr-4": {
+            "XoopsModules\\Xwhoops\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "XoopsModules\\Xwhoops\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "phpstan/extension-installer": true
+        }
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.5",
+        "rector/rector": "^2.0"
+    },
+    "scripts": {
+        "analyse": "phpstan analyse --configuration=phpstan.neon.dist --memory-limit=512M",
+        "analyse:baseline": [
+            "@php .xoops-ci/check.php baseline",
+            "phpstan analyse --configuration=phpstan.neon.dist --generate-baseline=phpstan-baseline.neon --memory-limit=512M --allow-empty-baseline",
+            "phpstan analyse --configuration=phpstan-tests.neon.dist --generate-baseline=phpstan-tests-baseline.neon --memory-limit=512M --allow-empty-baseline"
+        ],
+        "cs:check": "php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php",
+        "rector": "rector process --dry-run",
+        "rector:fix": "rector process",
+        "test": "phpunit --configuration=phpunit.xml.dist",
+        "qa": [
+            "@lint",
+            "@check:module",
+            "@cs:check",
+            "@analyse",
+            "@analyse:tests",
+            "@rector",
+            "@test:unit"
+        ],
+        "test:unit": "phpunit --configuration=phpunit.xml.dist --testsuite Unit",
+        "test:integration": "@php .xoops-ci/integration.php",
+        "test:coverage": "phpunit --configuration=phpunit.xml.dist --coverage-clover=.build/coverage/clover.xml",
+        "analyse:tests": "phpstan analyse --configuration=phpstan-tests.neon.dist --memory-limit=512M",
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php .xoops-ci/all.php"
+        ],
+        "fix": "@cs:fix",
+        "lint": "@php .xoops-ci/check.php lint",
+        "check:module": "@php .xoops-ci/check.php module",
+        "test:integration:suite": "phpunit --configuration=phpunit.xml.dist --testsuite Integration --fail-on-skipped --fail-on-empty-test-suite"
     }
 }

@@ -1,85 +1,22 @@
-# language: php
+# Settings for https://scrutinizer-ci.com, made by module-devops for the branch 25x.
+# XOOPS is only read, so that its classes are known. The findings are about this module.
 build:
+  image: default-bionic
+  environment:
+    php: "7.4"
   nodes:
-    analysis-7.4:
-      environment:
-        php: 7.4
-      dependencies:
-        after:
-          - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-          - git clone --depth=1 https://github.com/mambax7/tag
+    analysis:
       project_setup:
         override: true
+      dependencies:
+        override:
+          - git clone --depth=1 --branch 2.5.x https://github.com/XOOPS/xoops xoops-core
       tests:
         override:
           - php-scrutinizer-run --enable-security-analysis
-
-    analysis-8.0:
-      environment:
-        php: 8.0
-      dependencies:
-        after:
-          - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-          - git clone --depth=1 https://github.com/mambax7/tag
-      project_setup:
-        override: true
-      tests:
-        override:
-          - php-scrutinizer-run --enable-security-analysis
-
-    analysis-8.1:
-      environment:
-        php: 8.1
-      dependencies:
-        after:
-          - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-          - git clone --depth=1 https://github.com/mambax7/tag
-      project_setup:
-        override: true
-      tests:
-        override:
-          - php-scrutinizer-run --enable-security-analysis
-
-    analysis-8.2:
-      environment:
-        php: 8.2
-      dependencies:
-        after:
-          - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-          - git clone --depth=1 https://github.com/mambax7/tag
-      project_setup:
-        override: true
-      tests:
-        override:
-          - php-scrutinizer-run --enable-security-analysis
-
-    analysis-8.3:
-      environment:
-        php: 8.3
-      dependencies:
-        after:
-          - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-          - git clone --depth=1 https://github.com/mambax7/tag
-      project_setup:
-        override: true
-      tests:
-        override:
-          - php-scrutinizer-run --enable-security-analysis
-
-    analysis-8.4:
-      environment:
-        php: 8.4
-      dependencies:
-        after:
-          - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-          - git clone --depth=1 https://github.com/mambax7/tag
-      project_setup:
-        override: true
-      tests:
-        override:
-          - php-scrutinizer-run --enable-security-analysis
-
 filter:
+  excluded_paths:
+    - tests/*
+    - stubs/*
   dependency_paths:
-    - XoopsCore25/*
-    - tag/*
+    - xoops-core/*

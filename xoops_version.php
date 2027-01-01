@@ -38,9 +38,9 @@ $modversion['extension']          = true;
 $modversion['extension_module'][] = 'system';
 
 // About stuff
-$modversion['module_status'] = 'Alpha';
-$modversion['status']        = 'Alpha';
-$modversion['release_date']  = '2024/12/27';
+$modversion['module_status'] = 'Beta 1';
+$modversion['status']        = 'Beta 1';
+$modversion['release_date']  = '2027/01/01';
 
 $modversion['min_xoops'] = '2.5.11';
 $modversion['min_php']   = '7.4.0';
