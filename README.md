@@ -17,13 +17,12 @@ Administrators control access to the extended diagnotics, and any group can be g
 Outside of the control panel, there is no user interface. It will "just work" when needed.
 
 To add *xwhoops* to your XoopsCore25, follow these steps 
-- download the distribution archive of your choice
-- explode the archive into your system's modules directory
-- rename the new directory to xwhoops
-- open a terminal into that directory and execute
-  ```composer install```
+- download the file `xwhoops-v….zip` of a 1.x version from the [releases](https://github.com/XoopsModules/xwhoops/releases), the library is already in it
+- unpack it into your system's modules directory, the folder is named xwhoops
 - install the xwhoops module in the system administration module page
 - grant access by selecting groups in the permissions section
+
+If you work with a Git checkout of the branch `25x`, run `composer install --no-dev` in the folder *xwhoops* first.
 
 If you already use the module in the folder *xwhoops25*: uninstall it, delete that folder and follow the steps above. The folder name is now the same as in the version for XOOPS 2.7.
 

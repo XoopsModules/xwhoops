@@ -13,7 +13,7 @@ define('_MI_XWHOOPS_ABOUT', 'About');
 define('_MI_XWHOOPS_PERMISSIONS', 'Permissions');
 define('_MI_XWHOOPS_EXAMPLE', 'Example');
 
-define('_MI_XWHOOPS_NEEDS_COMPOSER', 'xWhoops needs to have "composer install" run to work. See the help page.');
+define('_MI_XWHOOPS_NEEDS_COMPOSER', 'The Whoops library is missing. Please use the complete package from the releases page, see the help page.');
 
 //Help
 \define('_MI_XWHOOPS_DIRNAME', basename(dirname(__DIR__, 2)));

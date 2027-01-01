@@ -19,12 +19,8 @@
         <br> <br> To add <strong>xwhoops</strong> to your XoopsCore25, follow these steps<br> <br>
 
          <ul>
-        <li>download the distribution archive of your choice</li>
-        <li>extract the archive into your system's modules directory</li>
-        <li>rename the new directory to xwhoops</li>
-        <li>open a terminal into that directory and execute<br>
-            <code>  composer install</code>
-        </li>
+        <li>download the file <strong>xwhoops-v&hellip;.zip</strong> of a 1.x version from the <a href="https://github.com/XoopsModules/xwhoops/releases" target="_blank">releases</a>, the library is already in it</li>
+        <li>unpack it into your system's modules directory, the folder is named xwhoops</li>
         <li>install the xwhoops module in the system administration module page</li>
         <li>grant access by selecting groups in the permissions section</li>
     </ul>

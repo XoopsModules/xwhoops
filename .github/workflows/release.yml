@@ -1,0 +1,56 @@
+# Own release job, as in 27x: the common one of module-devops does not pack a library.
+# Packs the tracked files together with the Whoops library and attaches the ZIP to the GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The lowest PHP of this branch, so the library in the ZIP runs on all of them
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '7.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Build clean release archive
+        id: archive
+        run: |
+          php .xoops-ci/check.php module
+          REQUIREMENTS="$(php .xoops-ci/check.php release)"
+          NAME="$(php tests/helpers/detect-dirname.php)"
+          [[ "$NAME" =~ ^[a-zA-Z0-9_-]+$ && "$GITHUB_REF_NAME" =~ ^v?[0-9]+(\.[0-9]+){2}[-a-zA-Z0-9.]*$ ]]
+          ZIP="${NAME}-${GITHUB_REF_NAME}.zip"
+          STAGE="$(mktemp -d)"
+          git archive --format=tar --prefix="${NAME}/" HEAD | tar -xf - -C "$STAGE"
+          cp composer.lock "$STAGE/$NAME/"
+          composer audit --working-dir="$STAGE/$NAME" --no-dev --locked --no-interaction
+          composer install --working-dir="$STAGE/$NAME" --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+          rm "$STAGE/$NAME/composer.lock"
+          test -f "$STAGE/$NAME/vendor/filp/whoops/src/Whoops/Run.php"
+          (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/$ZIP" "$NAME")
+          unzip -Z1 "$ZIP" > "$RUNNER_TEMP/manifest"
+          if grep -E '^[^/]+/(\.github/|tests/|stubs/|\.xoops-ci/|\.xoops-devops.json$)' "$RUNNER_TEMP/manifest"; then exit 1; fi
+          echo "requirements=$REQUIREMENTS" >> "$GITHUB_OUTPUT"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+
+      - name: Create / update GitHub Release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          files: ${{ steps.archive.outputs.zip }}
+          body: ${{ steps.archive.outputs.requirements }}
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
