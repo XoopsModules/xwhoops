@@ -10,6 +10,7 @@
  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+use Whoops\Run;
 use Xmf\Module\Admin;
 use Xmf\Request;
 
@@ -23,7 +24,11 @@ require __DIR__ . '/admin_header.php';
 $moduleAdmin = Admin::getInstance();
 $moduleAdmin->displayNavigation('index.php');
 $autoloader = dirname(__DIR__) . '/vendor/autoload.php';
-if (!file_exists($autoloader)) {
+if (file_exists($autoloader)) {
+    require_once $autoloader;
+}
+// the file can exist without the library, if an installation was not completed
+if (!class_exists(Run::class)) {
     $moduleAdmin->addConfigWarning(_MI_XWHOOPS_NEEDS_COMPOSER);
 }
 $moduleAdmin->displayIndex();

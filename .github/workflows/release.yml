@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# When a tag is moved, only the last run publishes
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   release:
     runs-on: ubuntu-latest

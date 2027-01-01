@@ -101,3 +101,6 @@ package-lock.json
 # --- Baseline / overlay installer conflict artifacts ---
 *.overlay-new
 # END xoops-devops
+
+# The library has to install on PHP 7.4, so the lock file of this module is tracked
+!/composer.lock
