@@ -17,7 +17,7 @@ $modversion['author']      = 'Richard Griffith';
 $modversion['nickname']    = 'geekwright';
 $modversion['credits']     = 'The XOOPS Project';
 //$modversion['help']        = 'page=help';
-$modversion['website']     = 'https://github.com/XoopsModules25x/xwhoops25';
+$modversion['website']     = 'https://github.com/XoopsModules/xwhoops';
 $modversion['license']     = 'GNU GPL 2 or later';
 $modversion['license_url'] = 'https://www.gnu.org/licenses/gpl-2.0.html';
 $modversion['official']    = 0;
