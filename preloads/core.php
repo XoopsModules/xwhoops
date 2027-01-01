@@ -30,7 +30,7 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
     /**
      * Without the library the site works as usual, the admin page of the module shows a warning
      *
-     * @return bool false if 'composer install' was not done
+     * @return bool false if the library is missing or not complete
      */
     private static function initializeAutoloader(): bool
     {
@@ -42,7 +42,8 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
 
         require_once $autoloader;
 
-        return true;
+        // the folder can exist without the library, if an installation was not completed
+        return \class_exists(Run::class);
     }
 
     /**
@@ -110,7 +111,7 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
         $queryKey = $count . ' - ' . ($queryTime ?: 'No Time');
 
         if (null !== $query['errno']) {
-            $queryKey = $count . ' - Error';
+            $queryKey .= ' - Error';
         }
 
         return $queryKey . ': ' . \htmlentities($query['sql'], \ENT_QUOTES | \ENT_HTML5) . ' ' . $error;
