@@ -188,6 +188,7 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
         $whoops->pushHandler($handler);
         // The last one runs first: it hides passwords, keys and cookies before the page is made
         $whoops->pushHandler(static function (\Throwable $error, InspectorInterface $inspector) use ($handler): void {
+            ErrorPage::hideMessages($error);
             ErrorPage::hide($handler, $inspector->getFrames());
         });
         $whoops->register();

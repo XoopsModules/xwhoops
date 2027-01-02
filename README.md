@@ -115,6 +115,7 @@ The Whoops display contains 4 main sections.
 - *lower right* shows environment information such as request parameters, session information, etc.
 
 The section "Database queries" below the environment lists the newest 200 queries of the request.
+Queries that ran before XOOPS handed over to Whoops are included only while the debug mode of XOOPS is on.
 
 ## When Whoops does not appear
 

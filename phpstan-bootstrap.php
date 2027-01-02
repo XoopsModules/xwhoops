@@ -25,8 +25,6 @@ if (! defined('_CHARSET')) {
     define('_CHARSET', 'utf-8');
 }
 
-// Profile target: XoopsCore27 / PHP 8.2+
-
 // The module's own language constants (_MI_*, _MA_*). The files are pure define()
 // lists, so loading them lets analysis resolve every constant to a real string --
 // and catch a mistyped constant name -- instead of baselining each one as unknown.

@@ -83,6 +83,38 @@ final class ErrorPageTest extends TestCase
         }
     }
 
+    public function testSecretsInInsertsAreHidden(): void
+    {
+        self::assertSame(
+            "INSERT INTO `u` (uname, `pass`, email) VALUES ('a,(b', '***', 'x@y.z'), ('it''s', '***', NOW()) ON DUPLICATE KEY UPDATE pass=VALUES(pass), uname='c'",
+            ErrorPage::maskQuery("INSERT INTO `u` (uname, `pass`, email) VALUES ('a,(b', 'x\\'),(y', 'x@y.z'), ('it''s', CONCAT('p', 'q'), NOW()) ON DUPLICATE KEY UPDATE pass=VALUES(pass), uname='c'")
+        );
+        self::assertSame("INSERT INTO s (sess_id, sess_data) VALUES ('***', '***')", ErrorPage::maskQuery("INSERT INTO s (sess_id, sess_data) VALUES ('abc', 'token|s:3')"));
+        foreach (["INSERT INTO t (a, b) VALUES ('pass', 1)", 'INSERT INTO t SELECT a FROM b', "REPLACE INTO t VALUES ('a')"] as $query) {
+            self::assertSame($query, ErrorPage::maskQuery($query));
+        }
+        self::assertStringNotContainsString('open', ErrorPage::maskQuery("INSERT INTO u (pass) VALUES ('open"));
+        $long = str_repeat('x', 300000);
+        self::assertTrue("INSERT INTO t (body, pass) VALUES ('" . $long . "', '***')" === ErrorPage::maskQuery("INSERT INTO t (body, pass) VALUES ('" . $long . "', 'a')"));
+    }
+
+    public function testThePasswordInAnAddressIsHidden(): void
+    {
+        self::assertStringNotContainsString('geheim', ErrorPage::maskAddress('mysql://root:geheim@localhost:3306/db'));
+        self::assertSame('http://localhost:80/a@b', ErrorPage::maskAddress('http://localhost:80/a@b'));
+    }
+
+    public function testErrorsDoNotRepeatASecret(): void
+    {
+        $page = new ErrorPage();
+        $page->log('error', '', ['channel' => 'Queries', 'sql' => "SELECT * FROM u WHRE pass='geheim'", 'errno' => 1064, 'error' => "You have an error near 'pass='geheim'' at line 1"]);
+        $page->log('error', '', ['channel' => 'Queries', 'sql' => "SELECT 1 FRM 'sichtbar'", 'errno' => 1064, 'error' => "You have an error near 'sichtbar' at line 1"]);
+        $text = implode("\n", $page->table());
+        self::assertStringNotContainsString('geheim', $text);
+        self::assertStringContainsString("near '***' at line 1", $text);
+        self::assertStringContainsString("near 'sichtbar' at line 1", $text);
+    }
+
     public function testManyQueriesDoNotFillTheMemory(): void
     {
         $queries = new ErrorPage([['sql' => 'SELECT 0', 'query_time' => null], 'broken']);
@@ -107,7 +139,7 @@ final class ErrorPageTest extends TestCase
     /** @return iterable<string, array{string, bool}> */
     public static function names(): iterable
     {
-        foreach (['pass', 'vpass', 'XOOPS_DB_PASS', 'XOOPS_TOKEN_REQUEST', 'api_key', 'remember_me', 'PHPSESSID', 'HTTP_COOKIE', 'PHP_AUTH_PW', 'HTTP_AUTHORIZATION'] as $name) {
+        foreach (['pass', 'vpass', 'XOOPS_DB_PASS', 'passwd', 'user_passwd', 'XOOPS_TOKEN_REQUEST', 'api_key', 'remember_me', 'PHPSESSID', 'HTTP_COOKIE', 'PHP_AUTH_PW', 'HTTP_AUTHORIZATION'] as $name) {
             yield $name => [$name, true];
         }
         foreach (['uname', 'passenger', 'compass_direction', 'keywords', 'session', 'op'] as $name) {

@@ -111,6 +111,7 @@ Four regions, and they answer different questions:
 The section "Database queries" lists the newest 200 queries of the request with time and errors,
 which is often where the real answer is. The values of passwords, tokens, keys and cookies are
 hidden on the page.
+Queries that ran before XOOPS handed over to Whoops are included only while the debug mode of XOOPS is on.
 
 One thing worth knowing: xWhoops takes the **exception and shutdown handlers only**, and
 hands the error handler straight back. Notices, warnings and deprecations therefore still
