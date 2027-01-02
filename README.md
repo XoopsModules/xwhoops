@@ -1,14 +1,13 @@
 ![alt XOOPS CMS](https://xoops.org/images/logo.png)
 
-## xWhoops module for [XOOPS CMS 2.7.0+](https://xoops.org)
+## xWhoops module for [XOOPS CMS 2.7.7+](https://xoops.org)
 
 
 [![XOOPS CMS Module](https://img.shields.io/badge/XOOPS%20CMS-Module-blue.svg)](https://xoops.org)
 [![Software License](https://img.shields.io/badge/license-GPL-brightgreen.svg?style=flat)](http://www.gnu.org/licenses/gpl-2.0.html)
 
-[![Scrutinizer Code Quality](https://img.shields.io/scrutinizer/g/XoopsModules27x/xwhoops.svg?style=flat)](https://scrutinizer-ci.com/g/XoopsModules27x/xwhoops/?branch=main)
-[![Latest Pre-Release](https://img.shields.io/github/tag/XoopsModules27x/xwhoops.svg?style=flat)](https://github.com/XoopsModules27x/xwhoops/tags/)
-[![Latest Version](https://img.shields.io/github/release/XoopsModules27x/xwhoops.svg?style=flat)](https://github.com/XoopsModules27x/xwhoops/releases/)
+[![Latest Pre-Release](https://img.shields.io/github/tag/XoopsModules/xwhoops.svg?style=flat)](https://github.com/XoopsModules/xwhoops/tags/)
+[![Latest Version](https://img.shields.io/github/release/XoopsModules/xwhoops.svg?style=flat)](https://github.com/XoopsModules/xwhoops/releases/)
 
 ---
 
@@ -36,8 +35,11 @@ trace and opening files by hand.
 **Shows the request beside the error.** Parameters, session data and server state sit in
 the same screen, which is where most environment-specific bugs are visible.
 
-**Shows your SQL.** With XoopsLogger enabled, the queries that ran appear in the
-Environment & details section.
+**Shows your SQL.** The section "Database queries" lists the queries of the request with
+their time and their errors.
+
+**Keeps your passwords to itself.** The values of passwords, tokens, keys and cookies are
+hidden. Look at a screenshot before you share it: a query can still contain personal data.
 
 **Leaves your ordinary debug output intact.** xWhoops takes the exception and shutdown
 handlers only, and hands the error handler straight back — so notices, warnings and
@@ -53,21 +55,15 @@ groups qualify.
 
 ## How it works
 
-On XOOPS 2.7.3 and later, core publishes a rule for who owns PHP's error and exception
-handlers: a site declares an owner, and that one module registers at the very end of the
-boot — last, because whoever calls `set_error_handler()` last wins. This module answers for
-the token `xwhoops`, its own dirname.
-
-On 2.7.2 and earlier there is no such rule, and the module registers during
-`eventCoreIncludeCommonAuthSuccess`, once the authenticated user is available for the
-admin and permission checks. One file covers both; on the newer core the legacy path stands
-down so the module cannot register twice.
+XOOPS has a rule for who owns PHP's error and exception handlers: a site declares an owner,
+and that one module registers at the very end of the boot — last, because whoever calls
+`set_error_handler()` last wins. This module answers for the token `xwhoops`, its own dirname.
 
 ---
 
 ## Requirements
 
-- XOOPS 2.7.0 or later. Ownership behaviour described below applies from 2.7.3.
+- XOOPS 2.7.7 or later.
 - PHP 8.2 or later.
 - `filp/whoops`, included in the xWhoops release package. A loadable copy in `xoops_lib` takes precedence.
 
@@ -99,14 +95,11 @@ For a git checkout, run `composer install --no-dev` in `modules/xwhoops`, then i
 
 ## Switching it on
 
-**XOOPS 2.7.2 and earlier** — enable `XOOPS_DEBUG` in a development or controlled
-troubleshooting environment. That is all.
+Copy `xoops_data/data/debug.dist.php` to `debug.php` in the same folder and make sure that it
+contains `'enabled' => true`. Installing the module already claimed the error screen, so nothing
+else is normally needed. The start page of the module shows what is done and what is still to do.
 
-**XOOPS 2.7.3 and later** — the error screen is activated by `xoops_data/data/debug.php`
-instead. Copy `debug.dist.php` beside it and set `'enabled' => true`. Installing the module
-already claimed the error screen, so nothing else is normally needed.
-
-> Admin → Preferences → Debug Mode no longer activates the error screen, deliberately:
+> Admin → Preferences → Debug Mode does not activate the error screen, deliberately:
 > writing a file on the server is a stronger credential than holding an admin session, and
 > an error screen shows source and request data. With the module installed but no
 > `debug.php`, XOOPS reports the status `dormant` rather than staying silent.
@@ -121,11 +114,13 @@ The Whoops display contains 4 main sections.
 - *top right* shows the code for the currently selected stack frame item. Select a new stack frame to see the related code
 - *lower right* shows environment information such as request parameters, session information, etc.
 
-Note: if the XoopsLogger is enabled, MySQL queries will be shown in the Environment & details section.
+The section "Database queries" below the environment lists the newest 200 queries of the request.
+Queries that ran before XOOPS handed over to Whoops are included only while the debug mode of XOOPS is on.
 
-## When Whoops does not appear (2.7.3+)
+## When Whoops does not appear
 
-The site tells you why. `XOOPS_ERROR_SCREEN_STATUS` and `_MESSAGE` are published on every
+Open the start page of xWhoops in the administration: it shows what is still to do. The site
+tells you why, too: `XOOPS_ERROR_SCREEN_STATUS` and `_MESSAGE` are published on every
 request: `active`, `dormant` (no enabled `debug.php`), `disabled` (the module ran and chose
 not to register — the message says why), `missing` (neither Whoops copy can be loaded),
 `error` (the provider failed to start, and core handed the handlers back to XoopsLogger),

@@ -235,6 +235,38 @@ final class ErrorScreenContractTest extends TestCase
     }
 
     #[Test]
+    public function theRegisteredPageShowsQueriesAndHidesSecrets(): void
+    {
+        // Goes through the preload, so a lost logger or callback is noticed here
+        require_once __DIR__ . '/fixtures/Permission.php';
+        require_once __DIR__ . '/fixtures/XoopsLogger.php';
+        $GLOBALS['__xwhoops_test_permission_granted'] = true;
+        $secret = strrev('TERCES');
+
+        \XwhoopsCorePreload::eventCoreDebugErrorscreen($this->event());
+        $handler = $this->currentExceptionHandler();
+        self::assertIsArray($handler);
+        $whoops = $handler[0];
+        self::assertInstanceOf(\Whoops\Run::class, $whoops);
+        $pages = array_values(array_filter($whoops->getHandlers(), static fn ($one): bool => $one instanceof \Whoops\Handler\PrettyPageHandler));
+        self::assertCount(1, $pages);
+        $pages[0]->handleUnconditionally(true);
+        $whoops->allowQuit(false);
+        $whoops->writeToOutput(false);
+
+        // @phpstan-ignore class.notFound (a fixture)
+        \XoopsLogger::getInstance()->tell("SELECT 'via-the-preload' FROM u WHERE pass='" . $secret . "'");
+        $_POST = ['pass' => $secret];
+        $html = $whoops->handleException(new \RuntimeException("Failed: UPDATE u SET pass='" . $secret . "'", 0, new \LogicException('/a.php?token=' . $secret)));
+        $_POST = [];
+        $whoops->unregister();
+
+        self::assertStringContainsString('Database queries', $html);
+        self::assertStringContainsString('via-the-preload', $html);
+        self::assertStringNotContainsString($secret, $html);
+    }
+
+    #[Test]
     public function itStaysDormantWhenThePermissionIsNotGranted(): void
     {
         // The developer gate and the module permission answer different questions; a site

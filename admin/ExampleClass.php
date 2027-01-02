@@ -21,7 +21,7 @@ class ExampleClass
     /**
      * Fails on purpose, so an administrator can see a real xWhoops screen.
      *
-     * Reached from Admin -> xWhoops -> Example, and only while XOOPS_DEBUG is on. The
+     * Reached from Admin -> xWhoops -> Example, and only while Whoops is active. The
      * chain admin/index.php -> number1 -> number3 -> number2 -> here exists to put more
      * than one frame on the stack, and the catch/rethrow puts a PREVIOUS exception on it
      * too -- both of which the screen renders and neither of which a one-line `throw`

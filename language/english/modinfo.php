@@ -14,8 +14,6 @@ define('_MI_XWHOOPS_PERMISSIONS', 'Permissions');
 define('_MI_XWHOOPS_EXAMPLE', 'Example');
 
 
-define('_MI_XWHOOPS_NEEDS_COMPOSER', 'Whoops could not be loaded. Reinstall the xWhoops release package. For a git checkout, run "composer install --no-dev" in modules/xwhoops.');
-
 //Help
 \define('_MI_XWHOOPS_DIRNAME', basename(dirname(__DIR__, 2)));
 \define('_MI_XWHOOPS_HELP_HEADER', __DIR__ . '/help/helpheader.tpl');

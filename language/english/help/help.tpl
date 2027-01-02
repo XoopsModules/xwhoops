@@ -16,7 +16,7 @@
 
 
     <p>
-        <br> <br> To add <strong>xwhoops</strong> to your XOOPS 2.7.0+ site, follow these steps<br> <br>
+        <br> <br> To add <strong>xwhoops</strong> to your XOOPS 2.7.7+ site, follow these steps<br> <br>
 
          <ul>
         <li>download the distribution archive of your choice</li>
@@ -37,17 +37,9 @@
     <h4 class="odd">SWITCHING IT ON</h4> <br>
     <p class="even">
     <p>
-        On XOOPS <strong>2.7.2 and earlier</strong>, installing the module and granting the
-        permission is the whole setup: xWhoops registers itself during the boot whenever
-        XOOPS debug is on and an authenticated site administrator is looking.
-    </p>
-    <p>
-        On XOOPS <strong>2.7.3 and later</strong> this changed, and for a good reason. PHP
-        has exactly one error handler and one exception handler, and whoever registers last
-        owns them — so before 2.7.3, which error screen you ended up with was decided by
-        module weight and id, and reinstalling something unrelated could silently change it
-        with nothing anywhere reporting the fact. 2.7.3 lets a site declare an owner, and
-        offers the handlers to that one module at the end of the boot.
+        PHP has exactly one error handler and one exception handler. XOOPS lets a site declare an
+        owner and offers the handlers to that one module at the end of the boot. The start page of
+        this module shows what is done and what is still to do.
     </p>
     <p>
         What that means in practice:
@@ -94,7 +86,8 @@
         <li><em>top right</em> shows the code for the currently selected stack frame item. Select a new stack frame to see the related code.</li>
         <li><em>lower right</em> shows environment information such as request parameters, session information, etc.</li>
     </ul>
-    Note: if the XoopsLogger is enabled, MySQL queries will be shown in the Environment &amp; details section.
+    The section <em>Database queries</em> lists the queries of the request with their time and errors.
+    The values of passwords, tokens, keys and cookies are hidden.
     </p>
     <p>
         xWhoops takes the exception and shutdown handlers only, and hands the error handler
@@ -125,10 +118,10 @@
 
     <h4 class="odd">DEVELOPMENT</h4> <br>
     <p class="even">
-        This module is Open Source and we would love your help in making it better! You can fork this module on <a href="https://github.com/XoopsModules27x/xwhoops" target="_blank">GitHub</a><br><br>
+        This module is Open Source and we would love your help in making it better! You can fork this module on <a href="https://github.com/XoopsModules/xwhoops" target="_blank">GitHub</a><br><br>
         But there is more happening on GitHub:<br><br>
         - <a href="https://github.com/xoops" target="_blank">XOOPS Core</a> <br>
-        - <a href="https://github.com/XoopsModules27x" target="_blank">XOOPS Modules</a><br>
+        - <a href="https://github.com/XoopsModules" target="_blank">XOOPS Modules</a><br>
         - <a href="https://github.com/XoopsThemes" target="_blank">XOOPS Themes</a><br><br>
         Go check it out, and <strong>GET INVOLVED</strong>
 

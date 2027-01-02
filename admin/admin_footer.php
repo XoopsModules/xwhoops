@@ -14,4 +14,4 @@
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author    Richard Griffith <richard@geekwright.com>
  */
-xoops_cp_footer();
+isset($GLOBALS['moduleWorkspace']) ? $GLOBALS['moduleWorkspace']->footer() : xoops_cp_footer();

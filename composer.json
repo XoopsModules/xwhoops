@@ -1,9 +1,9 @@
 {
     "name": "xoops/xwhoops",
     "type": "xoops-module",
-    "description": "Whoops error handler integration for XOOPS 2.7+",
+    "description": "Whoops error handler integration for XOOPS 2.7.7+",
     "keywords": ["xoops", "xoops-module", "whoops", "debug", "error-handler"],
-    "homepage": "https://github.com/XoopsModules27x/xwhoops",
+    "homepage": "https://github.com/XoopsModules/xwhoops",
     "license": "GPL-2.0-or-later",
     "authors": [
         {
@@ -13,8 +13,8 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/XoopsModules27x/xwhoops/issues",
-        "source": "https://github.com/XoopsModules27x/xwhoops"
+        "issues": "https://github.com/XoopsModules/xwhoops/issues",
+        "source": "https://github.com/XoopsModules/xwhoops"
     },
     "require": {
         "php": ">=8.2",

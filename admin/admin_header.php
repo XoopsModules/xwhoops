@@ -31,4 +31,16 @@ global $xoopsModule;
 $moduleDirName = \basename(\dirname(__DIR__));
 Language::load('admin', $moduleDirName);
 
-xoops_cp_header();
+// XOOPS 2.8 has the shared administration of ModuleTools, XOOPS 2.7 shows the pages as before
+if (class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class)) {
+    $workspaceHelper = \Xmf\Module\Helper::getHelper(basename(dirname(__DIR__)));
+    $workspaceUser = $GLOBALS['xoopsUser'] ?? null;
+    if (! $workspaceUser instanceof \XoopsUser || ! \Xoops\ModuleTools\Admin\Workspace::canAdminister($workspaceHelper->getModule(), $workspaceUser)) {
+        redirect_header(XOOPS_URL . '/user.php', 3, _NOPERM);
+    }
+    $moduleWorkspace = new \Xoops\ModuleTools\Admin\ModuleWorkspace($workspaceHelper, $workspaceUser, (require __DIR__ . '/workspace.php')['pages']);
+} else {
+    $moduleWorkspace = require __DIR__ . '/workspace-classic.php';
+}
+
+$moduleWorkspace->header();

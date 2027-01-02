@@ -8,7 +8,19 @@ still reach XoopsLogger and DebugBar — and shows only to an authenticated admi
 whose group holds the `use_xwhoops` permission. For developers and troubleshooting; not for
 a live site. See `README.md` for what it does and `docs/TUTORIAL.md` for a walkthrough.
 
-## [Unreleased]
+## 2.0.0-Beta4 - 2027-01-01
+
+### Added
+
+- The start page of the administration is a check list: the library, the error page, your permission and `debug.php`.
+- The page of Whoops has a section "Database queries" with the time and the errors of each query. It works without the debug mode of XOOPS.
+- On XOOPS 2.8 the administration uses the shared design of ModuleTools: tabs, search and the same look as other modules. On XOOPS 2.7 it stays as it was.
+
+### Changed
+
+- The values of passwords, tokens, keys and cookies are hidden on the page of Whoops.
+- The tab "Example" opens when Whoops is really active. Before, it looked only at the debug setting of `mainfile.php`.
+- Requires XOOPS 2.7.7 or later. The code for XOOPS before 2.7.3 is gone.
 
 ### Fixed
 
