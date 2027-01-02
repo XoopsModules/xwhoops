@@ -73,6 +73,16 @@ final class ErrorPageTest extends TestCase
         self::assertIsArray(ErrorPage::mask($endless));
     }
 
+    public function testLongTextsAreShownComplete(): void
+    {
+        foreach ([str_repeat('a', 300000), str_repeat("it\\'s ", 50000), str_repeat('<a href="x.php?a=1&b=2">t</a>', 10000)] as $body) {
+            $query = "UPDATE t SET body='" . $body . "', pass='%s' WHERE id=1";
+            self::assertTrue(str_replace('%s', '***', $query) === ErrorPage::maskQuery(str_replace('%s', 'secret', $query)));
+            self::assertTrue($body === ErrorPage::maskQuery($body));
+            self::assertTrue($body === ErrorPage::maskAddress($body));
+        }
+    }
+
     public function testManyQueriesDoNotFillTheMemory(): void
     {
         $queries = new ErrorPage([['sql' => 'SELECT 0', 'query_time' => null], 'broken']);

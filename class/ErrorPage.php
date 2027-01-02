@@ -21,7 +21,10 @@ final class ErrorPage
     public const SHOWN = 200;
 
     /** Names of parameters, form fields, session and server entries whose value nobody needs to find a fault */
-    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_)?cookie$|authorization|_pw$/i';
+    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_|set-)?cookie$|authorization|_pw$/i';
+
+    /** Shown in place of a text that could not be searched for secrets */
+    private const UNCHECKED = '(not shown)';
 
     private int $count = 0;
 
@@ -36,21 +39,21 @@ final class ErrorPage
     /** Hide the text that is compared with, or written to, a column such as pass or sess_id. */
     public static function maskQuery(string $sql): string
     {
-        return (string) preg_replace_callback(
-            '/(`?(\w+)`?\s*(?:=|<>|!=|\blike\b)\s*)(\'(?:[^\'\\\\]|\\\\.|\'\')*\'|"(?:[^"\\\\]|\\\\.|"")*")/is',
+        return preg_replace_callback(
+            '/((?<!\w)(\w++)`?\s*+(?:=|<>|!=|\blike\b)\s*+)(\'(?:[^\'\\\\]++|\\\\.|\'\')*+\'|"(?:[^"\\\\]++|\\\\.|"")*+")/is',
             static fn (array $match): string => self::isSecret($match[2]) ? $match[1] . "'***'" : $match[0],
             $sql
-        );
+        ) ?? self::UNCHECKED;
     }
 
     /** Hide the value of parameters such as token in an address or a query string. */
     public static function maskAddress(string $address): string
     {
-        return (string) preg_replace_callback(
-            '/((?:^|[?&])([^?&=\s]+)=)[^&#\s]+/',
+        return preg_replace_callback(
+            '/((?:^|[?&])([^?&=\s]++)=)[^&#\s]++/',
             static fn (array $match): string => self::isSecret(urldecode($match[2])) ? $match[1] . '***' : $match[0],
             $address
-        );
+        ) ?? self::UNCHECKED;
     }
 
     /** Hide secrets in a value, also in lists within lists. Whoops shows no contents of objects. */
