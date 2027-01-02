@@ -55,7 +55,7 @@ jobs:
           # Automatic notes only when it is certain that there is no text. After an error the text stays.
           FOUND=true
           if BODY="$(gh release view "$GITHUB_REF_NAME" --json body --jq '.body // ""' 2>"$RUNNER_TEMP/error")"; then
-            if [ -z "$BODY" ]; then FOUND=false; fi
+            if [ -z "${BODY//[[:space:]]/}" ]; then FOUND=false; fi
           elif grep -q "release not found" "$RUNNER_TEMP/error"; then
             FOUND=false
           else
