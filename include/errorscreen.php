@@ -11,14 +11,11 @@
  */
 
 /**
- * Error-screen ownership hooks for the XOOPS 2.7.3 provider seam.
+ * Error-screen ownership hooks.
  *
  * Answering core.debug.errorscreen is only half of being a provider. Core offers the seat
  * to ONE declared owner, and a module that never claims it is never offered it -- it sits
  * installed, correct, and silent. These hooks are the claiming half.
- *
- * On a core without the seam every function here is a no-op, so the module installs and
- * behaves exactly as it always has.
  *
  * @copyright 2000-2026 XOOPS Project (https://xoops.org)
  * @license   GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
@@ -102,10 +99,6 @@ function xwhoops_seedUsePermission(\XoopsModule $module): string
  */
 function xoops_module_install_xwhoops(\XoopsModule $module): bool
 {
-    // BEFORE the seam guard below, not after. The permission gates the pre-seam
-    // registration path too, so a 2.7.0-2.7.2 install needs it just as much -- and that
-    // guard returns early.
-    //
     // Only 'failed' is worth a message. 'exists' means a reinstall found the permission
     // still configured from last time, which is the desired outcome and not news.
     if ('failed' === xwhoops_seedUsePermission($module)) {

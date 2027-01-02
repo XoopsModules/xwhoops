@@ -19,11 +19,11 @@ a live site. See `README.md` for what it does and `docs/TUTORIAL.md` for a walkt
 ### Changed
 
 - The values of passwords, tokens, keys and cookies are hidden on the page of Whoops.
+- The tab "Example" opens when Whoops is really active. Before, it looked only at the debug setting of `mainfile.php`.
 - Requires XOOPS 2.7.7 or later. The code for XOOPS before 2.7.3 is gone.
 
 ### Fixed
 
-- The tab "Example" works again. It asked for a constant that XOOPS does not set.
 - The instructions no longer recommend `composer require` in `xoops_lib`. XOOPS ships no `composer.json` there, and without it Composer deletes the other libraries of XOOPS.
 
 ## 2.0.0-Beta3 - 2026-12-22

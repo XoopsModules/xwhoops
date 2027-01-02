@@ -11,30 +11,29 @@
 
 $modversion = [];
 
-$modversion['version']       = '2.0.0-Beta3';
-$modversion['module_status'] = 'Beta3';
-$modversion['status']        = 'Beta3';
-$modversion['release_date']  = '2026/12/22';
+$modversion['version']       = '2.0.0-Beta4';
+$modversion['module_status'] = 'Beta4';
+$modversion['status']        = 'Beta4';
+$modversion['release_date']  = '2027/01/01';
 $modversion['name']          = _MI_XWHOOPS_NAME;
 $modversion['description']   = _MI_XWHOOPS_DESCRIPTION;
 $modversion['author']        = 'Richard Griffith';
 $modversion['nickname']      = 'geekwright';
 $modversion['credits']       = 'The XOOPS Project';
 $modversion['dirname']       = basename(__DIR__);
-$modversion['website']       = 'https://github.com/XoopsModules27x/xwhoops';
+$modversion['website']       = 'https://github.com/XoopsModules/xwhoops';
 $modversion['license']       = 'GNU GPL 2 or later';
 $modversion['license_url']   = 'https://www.gnu.org/licenses/gpl-2.0.html';
-$modversion['module_github_repository'] = 'XoopsModules27x/xwhoops';
+$modversion['module_github_repository'] = 'XoopsModules/xwhoops';
 $modversion['official']      = 0;
 $modversion['image']         = 'assets/images/logoModule.png';
-$modversion['min_xoops']     = '2.7.0';
+$modversion['min_xoops']     = '2.7.7';
 $modversion['min_php']       = '8.2.0';
 $modversion['hasMain']       = false;
 
-// Error-screen ownership for the XOOPS 2.7.3 provider seam. Answering
+// Error-screen ownership. Answering
 // core.debug.errorscreen is only half of being a provider: core offers the seat to one
-// declared owner, and a module that never claims it is never offered it. No-ops on a
-// core without the seam.
+// declared owner, and a module that never claims it is never offered it.
 $errorScreenCallbacks      = 'include/errorscreen.php';
 $modversion['onInstall']   = $errorScreenCallbacks;
 $modversion['onUpdate']    = $errorScreenCallbacks;

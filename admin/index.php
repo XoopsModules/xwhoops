@@ -23,21 +23,14 @@ require_once __DIR__ . '/../include/whoops.php';
 
 $moduleAdmin = Admin::getInstance();
 
-if (xwhoops_user_can_use() && ! xwhoops_load_library()) {
-    $moduleAdmin->addConfigWarning(_MI_XWHOOPS_NEEDS_COMPOSER);
-}
+$active = defined('XOOPS_ERROR_SCREEN_STATUS') && 'active' === constant('XOOPS_ERROR_SCREEN_STATUS')
+    && defined('XOOPS_ERROR_SCREEN_OWNER') && in_array(constant('XOOPS_ERROR_SCREEN_OWNER'), ['xwhoops', 'whoops'], true);
 
-
-// example - bounces around and into an error
-// will show xWhoops25 page if user has permission
+// example - bounces around and into an error, so that the page of Whoops appears
 $op = Request::getString('do');
 if ('example' === $op) {
-    if (! \defined('XOOPS_DEBUG') || ! XOOPS_DEBUG) {
-        redirect_header(
-            'index.php',
-            3,
-            \defined('_MA_XWHOOPS_DEBUG_DISABLED') ? _MA_XWHOOPS_DEBUG_DISABLED : 'XOOPS debug is disabled.'
-        );
+    if (! $active) {
+        redirect_header('index.php', 3, _MA_XWHOOPS_EXAMPLE_INACTIVE);
         exit;
     }
 
@@ -63,6 +56,89 @@ function number3(string $msg): void
 }
 
 $moduleWorkspace->navigation($moduleAdmin, 'index.php');
+
+
+
+$esc = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+$owner = defined('XOOPS_ERROR_SCREEN_OWNER') ? (string) constant('XOOPS_ERROR_SCREEN_OWNER') : 'core';
+
+if ('core' === $owner && function_exists('xoops_getRecordedErrorScreenOwner')) {
+
+    // Without debug.php, XOOPS says "core", although a module is recorded
+
+    $recorded = xoops_getRecordedErrorScreenOwner();
+
+    $owner = '' === $recorded ? $owner : $recorded;
+
+}
+
+$steps = [
+
+    'library' => xwhoops_load_library(),
+
+    'owner' => in_array($owner, ['xwhoops', 'whoops'], true),
+
+    'permission' => xwhoops_user_can_use(),
+
+    'config' => function_exists('xoops_getDebugConfig') && [] !== xoops_getDebugConfig(),
+
+];
+
+
+
+echo '<style>
+.xwhoops-setup{padding:.8em 1em;margin:1em 0;border:1px solid var(--border-color,#ccc);border-inline-start:4px solid #d68910;border-radius:4px}
+.xwhoops-setup.xwhoops-active{border-inline-start-color:#2e8b57}
+.xwhoops-setup p{margin:.3em 0}
+.xwhoops-setup li{margin:.6em 0}
+</style><div class="xwhoops-setup' . ($active ? ' xwhoops-active' : '') . '">';
+
+if ($active) {
+
+    echo '<p><strong>' . $esc(_MA_XWHOOPS_ACTIVE) . '</strong></p><p><a href="index.php?do=example">' . $esc(_MA_XWHOOPS_EXAMPLE_SHOW) . '</a></p>';
+
+} else {
+
+    $message = defined('XOOPS_ERROR_SCREEN_MESSAGE') ? (string) constant('XOOPS_ERROR_SCREEN_MESSAGE') : '';
+
+    echo in_array(false, $steps, true)
+
+        ? '<p><strong>' . $esc(_MA_XWHOOPS_TODO) . '</strong></p>'
+
+        : '<p><strong>' . $esc(_MA_XWHOOPS_INACTIVE) . '</strong> ' . $esc($message) . '</p>';
+
+    echo '<ol>';
+
+    foreach ($steps as $step => $done) {
+
+        $name = '_MA_XWHOOPS_STEP_' . strtoupper($step);
+
+        echo '<li><strong>' . $esc($done ? _MA_XWHOOPS_DONE : _MA_XWHOOPS_OPEN) . ':</strong> ' . $esc((string) constant($name));
+
+        if (! $done) {
+
+            $fix = (string) constant($name . '_FIX');
+
+            $value = ['owner' => $owner, 'config' => constant('XOOPS_VAR_PATH') . '/data'][$step] ?? null;
+
+            echo '<p>' . $esc(null === $value ? $fix : sprintf($fix, $value)) . '</p>';
+
+        }
+
+        echo '</li>';
+
+    }
+
+    echo '</ol>';
+
+}
+
+echo '</div>';
+
+
+
 $moduleAdmin->displayIndex();
+
 
 require __DIR__ . '/admin_footer.php';

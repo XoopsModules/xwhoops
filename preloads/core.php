@@ -3,8 +3,10 @@
 //namespace XoopsModules\Xwhoops;
 
 use Whoops\Handler\PrettyPageHandler;
+use Whoops\Inspector\InspectorInterface;
 use Whoops\Run;
 use Whoops\Util\SystemFacade;
+use XoopsModules\Xwhoops\ErrorPage;
 
 require_once __DIR__ . '/../include/whoops.php';
 
@@ -24,7 +26,7 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
     public const LEGACY_OWNERS = ['whoops'];
 
     /**
-     * Answers core.debug.errorscreen on XOOPS 2.7.3 and later.
+     * Answers core.debug.errorscreen.
      *
      * Registration moved here from eventCoreIncludeCommonAuthSuccess for two reasons.
      *
@@ -109,73 +111,6 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
         $report('active', 'Whoops owns the exception and shutdown handlers.');
     }
 
-    /**
-     * Legacy entry point, for a core that predates the error-screen seam.
-     *
-     * On 2.7.3 and later this must do nothing: the seam offers the seat at the end of the
-     * bootstrap and registering here as well would take the handlers whether or not this
-     * module is the declared owner -- the exact behaviour being replaced.
-     */
-    public static function eventCoreIncludeCommonAuthSuccess(): void
-    {
-        if (\function_exists('xoops_activateErrorScreen')) {
-            return;
-        }
-
-        if (! self::shouldRegisterWhoops()) {
-            return;
-        }
-
-        // Permission BEFORE the autoloader, matching the seam path above. It used to be
-        // checked inside initializeWhoops(), after the autoloader had already run, so a
-        // user without the permission still loaded xwhoops's vendor tree and registered it
-        // with Composer's package registry -- work done on behalf of a request that was
-        // about to be refused, and a side effect visible to anything reading that registry.
-        if (! xwhoops_user_can_use()) {
-            return;
-        }
-
-        if (! xwhoops_load_library()) {
-            \trigger_error(self::LIBRARY_MISSING, \E_USER_WARNING);
-
-            return;
-        }
-        self::registerWhoops();
-    }
-
-    /**
-     * Whoops exposes source code, request data, and environment details.
-     * Keep it disabled unless XOOPS debug is enabled and an authenticated
-     * site admin is viewing the request.
-     *
-     * Pre-seam path only. isAdmin() with a mid answers "admin of THIS module", which is
-     * why 2.7.3 introduced xoops_isDeveloperRequest() and why the seam passes its answer
-     * instead: one test, the same one every diagnostic tool in the stack uses.
-     */
-    private static function shouldRegisterWhoops(): bool
-    {
-        if (! \defined('XOOPS_DEBUG') || ! XOOPS_DEBUG) {
-            return false;
-        }
-
-        $xoopsUser = $GLOBALS['xoopsUser'] ?? null;
-        if (! $xoopsUser instanceof \XoopsUser) {
-            return false;
-        }
-
-        $moduleHandler = xoops_getHandler('module');
-        if (! $moduleHandler instanceof \XoopsModuleHandler) {
-            return false;
-        }
-
-        $module = $moduleHandler->getByDirname(self::OWNER);
-        if (! $module instanceof \XoopsModule) {
-            return false;
-        }
-
-        return $xoopsUser->isAdmin((int) $module->getVar('mid'));
-    }
-
     private static function registerWhoops(): void
     {
         // Registration LAST, deliberately -- do not "tidy" this back.
@@ -187,10 +122,11 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
         // reported 'error' to the seam -- and because the failure was caught HERE, core's
         // own catch never ran and had nothing to react to.
         //
-        // XOOPS 2.7.3 now hands the error and exception handlers back when a provider
+        // XOOPS hands the error and exception handlers back when a provider
         // reports 'error'. It cannot hand back a shutdown function: nothing in PHP can
         // unregister one. So the residue is ours to close, and the way to close it is to
         // have nothing left that can fail by the time we register.
+        //
         // Whoops must never take the ERROR handler in the first place.
         //
         // This module owns the exception and shutdown handlers only -- its README, install
@@ -236,50 +172,24 @@ class XwhoopsCorePreload extends \XoopsPreloadItem
         };
 
         $whoops = new Run($system);
+        require_once __DIR__ . '/../class/ErrorPage.php';
+
         $handler = new PrettyPageHandler();
         $handler->setPageTitle('XOOPS Debug');
 
-        $handler->addDataTableCallback(
-            \defined('_LOGGER_QUERIES') ? \_LOGGER_QUERIES : 'Queries',
-            static fn (): array => self::getLoggerQueries()
-        );
+        // XoopsLogger keeps its own list only while the debug mode of XOOPS is on, so the queries are collected here
+        $logger = \class_exists('XoopsLogger', false) ? \XoopsLogger::getInstance() : null;
+        if (\is_object($logger) && \method_exists($logger, 'addLogger')) {
+            $queries = new ErrorPage(\is_array($logger->queries ?? null) ? $logger->queries : []);
+            $logger->addLogger($queries);
+            $handler->addDataTableCallback('Database queries', $queries->table(...));
+        }
 
         $whoops->pushHandler($handler);
+        // The last one runs first: it hides passwords, keys and cookies before the page is made
+        $whoops->pushHandler(static function (\Throwable $error, InspectorInterface $inspector) use ($handler): void {
+            ErrorPage::hide($handler, $inspector->getFrames());
+        });
         $whoops->register();
-    }
-
-    /**
-     * @return array|string[]
-     */
-    private static function getLoggerQueries(): array
-    {
-        $logger = \XoopsLogger::getInstance();
-
-        if (false === $logger->renderingEnabled) {
-            return ['XoopsLogger' => 'off'];
-        }
-
-        $queries = [];
-        $count = 1;
-
-        foreach ($logger->queries as $query) {
-            $queries[$count] = self::formatQuery($query, $count);
-            $count++;
-        }
-
-        return $queries;
-    }
-
-    private static function formatQuery(array $query, int $count): string
-    {
-        $error = (null === $query['errno'] ? '' : $query['errno'] . ' ') . ($query['error'] ?? '');
-        $queryTime = isset($query['query_time']) ? \sprintf('%0.6f', $query['query_time']) : '';
-        $queryKey = $count . ' - ' . ('' !== $queryTime ? $queryTime : 'No Time');
-
-        if (null !== $query['errno']) {
-            $queryKey = $count . ' - Error';
-        }
-
-        return $queryKey . ': ' . \htmlentities((string) $query['sql'], \ENT_QUOTES | \ENT_HTML5) . ' ' . $error;
     }
 }

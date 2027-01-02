@@ -15,7 +15,7 @@ What that buys you, concretely:
   opening files by hand, and the real mistake is often several frames above the throw.
 - **The request beside the error.** Parameters, session data, server state — where most
   environment-specific bugs are visible.
-- **Your SQL too**, if XoopsLogger is enabled.
+- **Your SQL too**, with time and errors.
 - **Your ordinary debug output survives.** xWhoops takes the exception and shutdown
   handlers only and hands the error handler straight back, so notices, warnings and
   deprecations still reach XoopsLogger and the DebugBar module. You are not trading one set
@@ -32,9 +32,6 @@ controlled troubleshooting site. Not for a live one.
 The rest of this document is a working tutorial: install it, switch it on, break something
 on purpose, and read what comes back. This assumes a XOOPS development site you are willing
 to break.
-
-Where the instructions differ between XOOPS versions, both are given: 2.7.3 introduced an
-error-screen ownership rule that changes how this module is switched on.
 
 ---
 
@@ -65,12 +62,8 @@ withhold Whoops from an administrator who would otherwise qualify.
 
 ## 3. Switch debugging on
 
-**On XOOPS 2.7.2 and earlier** — turn on Admin → Preferences → Debug Mode. That is all;
-xWhoops registers itself during the boot.
-
-**On XOOPS 2.7.3 and later** — the error screen is activated by
-`xoops_data/data/debug.php` instead. If that file does not exist, copy the template beside
-it:
+The error screen is activated by `xoops_data/data/debug.php`. If that file does not exist, copy
+the template beside it:
 
 ```
 cp xoops_data/data/debug.dist.php xoops_data/data/debug.php
@@ -86,15 +79,15 @@ Installing the module already claimed the error screen, so nothing else is norma
 needed: `error_screen` ships as `'auto'`, meaning "the first error-screen module
 installed".
 
-**Why the change?** Writing a file on the server is a stronger credential than holding an
+**Why a file, and not the Debug Mode preference?** Writing a file on the server is a stronger credential than holding an
 admin session, and an error screen shows source code, file paths and request data. The
 stronger exposure asks for the stronger credential. Debug Mode keeps the meaning it has
 had for twenty years: XoopsLogger renders its log into the page.
 
 ## 4. See it work
 
-The module ships an example that throws on purpose. As a member of a permitted group,
-visit:
+The start page of the module shows a check list. When everything is done, it says that Whoops
+is active and offers an example that throws on purpose. You can open it directly, too:
 
 ```
 /modules/xwhoops/admin/index.php?do=example
@@ -115,8 +108,9 @@ Four regions, and they answer different questions:
 | Top right | The code for the selected frame; click another frame to move |
 | Lower right | Environment: request parameters, session, server state |
 
-If XoopsLogger is enabled, the SQL it recorded appears in the environment section, which
-is often where the real answer is.
+The section "Database queries" lists the newest 200 queries of the request with time and errors,
+which is often where the real answer is. The values of passwords, tokens, keys and cookies are
+hidden on the page.
 
 One thing worth knowing: xWhoops takes the **exception and shutdown handlers only**, and
 hands the error handler straight back. Notices, warnings and deprecations therefore still
@@ -127,7 +121,9 @@ turning Whoops on.
 
 ## When Whoops does not appear
 
-On XOOPS 2.7.3+, the site says why rather than leaving you to guess. Four constants are
+Open the start page of xWhoops in the administration: it shows what is still to do.
+
+The site says why, too. Four constants are
 published on every request:
 
 | Constant | Meaning |
@@ -158,17 +154,12 @@ What the statuses mean:
 - **`core`** — nothing owns the screen; XoopsLogger has the handlers.
 - **`error`** — Whoops threw while starting; the message carries the reason.
 
-If the constants are undefined, the core predates the seam — you are on 2.7.2 or earlier,
-and Debug Mode is what switches the module on.
-
 ---
 
 ## Living with xTracy as well
 
 Both modules provide an error screen, and PHP has exactly one pair of handlers, so exactly
-one can own it. Before 2.7.3 this was decided by module weight and id, which meant
-reinstalling something unrelated could silently change your error screen. Now XOOPS
-resolves it in three steps, first answer wins:
+one can own it. XOOPS resolves it in three steps, first answer wins:
 
 1. `'error_screen'` in `debug.php`, when it names something other than `'auto'`
 2. the owner recorded when a provider module was installed
@@ -194,8 +185,7 @@ In increasing order of permanence:
 
 - set `'error_screen' => 'core'`, which keeps the handlers with XoopsLogger whatever is
   installed
-- set `'enabled' => false` at the top of `debug.php` (or turn off Debug Mode, on 2.7.2 and
-  earlier)
+- set `'enabled' => false` at the top of `debug.php`
 - remove the groups from Administration → xWhoops → Permissions
 - deactivate or uninstall the module
 
@@ -206,6 +196,5 @@ the setup you had. Uninstalling does release it.
 
 ## Before you go live
 
-Delete `xoops_data/data/debug.php` or set `'enabled' => false` — and on older XOOPS, turn
-Debug Mode off. Nothing here can reach an anonymous visitor even if you forget, but a live
+Delete `xoops_data/data/debug.php` or set `'enabled' => false`. Nothing here can reach an anonymous visitor even if you forget, but a live
 site has no reason to carry a debug configuration at all.
